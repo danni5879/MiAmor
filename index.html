@@ -37,6 +37,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 body.locked>*:not(#gate){visibility:hidden}
 body.locked #box{cursor:default}
 #gwait{font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+#quiz{display:grid;gap:10px;justify-items:center;margin-top:18px;max-width:340px}
+#quiz label{font:400 22px/1.25 "Yeseva One",Georgia,serif}
+#qa{width:100%;min-height:48px;border:0;border-radius:99px;padding:10px 20px;font:700 18px Nunito,sans-serif;text-align:center;background:#fff3df;color:#40101b}
+#qerr{margin:0;min-height:1.6em;font-weight:800;color:var(--gold)}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 </style>
 <div id="gate">
   <h1>Daniela, este es para ti</h1>
@@ -52,6 +57,7 @@ body.locked #box{cursor:default}
   </button>
   <p id="gmsg">Toca el regalo para abrirlo</p>
   <p id="gwait" aria-live="polite" hidden></p>
+  <form id="quiz" hidden><label for="qa">Pregunta mágica: ¿qué comimos en nuestra primera cita?</label><input id="qa" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Abrir mi regalo</button><p id="qerr" aria-live="polite"></p></form>
 </div>
 
 <style>
@@ -276,7 +282,12 @@ function lockCheck(){const l=Math.floor((OPEN-new Date())/1000),lk=l>0;document.
  if(lk)$('gwait').textContent=`Faltan ${Math.floor(l/86400)?Math.floor(l/86400)+' d, ':''}${Math.floor(l/3600)%24} h, ${Math.floor(l/60)%60} min y ${l%60} s`;
  else clearInterval(lockT);return lk}
 if(lockCheck())lockT=setInterval(lockCheck,1000);
-$('box').onclick=()=>{if(lockCheck())return;$('gate').classList.add('gone')};
+let qTries=0;
+const openGift=()=>{$('quiz').hidden=true;$('gate').classList.add('gone')};
+$('box').onclick=()=>{if(lockCheck())return;if(S.quiz)return openGift();$('quiz').hidden=false;$('gmsg').textContent='Antes, responde la pregunta mágica';$('qa').focus()};
+$('quiz').onsubmit=e=>{e.preventDefault();const a=$('qa').value.toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'');
+ if(a==='KFC'||a.includes('KENTUCKY')){S.quiz=1;save();$('qerr').textContent='¡Correcto, mi amorcito!';setTimeout(openGift,500);return}
+ qTries++;$('qerr').textContent=qTries>=2?'Pista: pollo frito, tres letras':'Mmm, no. Piensa bien, mi amorcito';$('quiz').classList.remove('shake');void $('quiz').offsetWidth;$('quiz').classList.add('shake')};
 
 /* árbol: x, y en unidades del dibujo; f = foto, z = zoom y encuadre */
 const O=[
