@@ -57,7 +57,7 @@ body.locked #box{cursor:default}
   </button>
   <p id="gmsg">Toca el regalo para abrirlo</p>
   <p id="gwait" aria-live="polite" hidden></p>
-  <form id="quiz" hidden><label for="qa">Pregunta mágica: ¿qué comimos en nuestra primera cita?</label><input id="qa" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Abrir mi regalo</button><p id="qerr" aria-live="polite"></p></form>
+  <form id="quiz" hidden><label for="qa">¿No quieres esperar? Responde la pregunta mágica: ¿qué comimos en nuestra primera cita?</label><input id="qa" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Abrir mi regalo</button><p id="qerr" aria-live="polite"></p></form>
 </div>
 
 <style>
@@ -276,7 +276,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* regalo */
 const OPEN=new Date('2026-12-24T05:00:00-05:00');let lockT=0;
-function lockCheck(){const l=Math.floor((OPEN-new Date())/1000),lk=l>0;document.body.classList.toggle('locked',lk);$('gwait').hidden=!lk;
+function lockCheck(){const l=Math.floor((OPEN-new Date())/1000),lk=l>0&&!S.quiz;document.body.classList.toggle('locked',lk);$('gwait').hidden=!lk;$('quiz').hidden=!lk;
  $('gmsg').textContent=lk?'Este regalo se abre el 24 de diciembre a las 5 de la mañana. Un poquito de paciencia, mi amorcito.':'Toca el regalo para abrirlo';
  $('box').setAttribute('aria-label',lk?'Regalo cerrado hasta el 24 de diciembre':'Abrir el regalo');
  if(lk)$('gwait').textContent=`Faltan ${Math.floor(l/86400)?Math.floor(l/86400)+' d, ':''}${Math.floor(l/3600)%24} h, ${Math.floor(l/60)%60} min y ${l%60} s`;
@@ -284,9 +284,9 @@ function lockCheck(){const l=Math.floor((OPEN-new Date())/1000),lk=l>0;document.
 if(lockCheck())lockT=setInterval(lockCheck,1000);
 let qTries=0;
 const openGift=()=>{$('quiz').hidden=true;$('gate').classList.add('gone')};
-$('box').onclick=()=>{if(lockCheck())return;if(S.quiz)return openGift();$('quiz').hidden=false;$('gmsg').textContent='Antes, responde la pregunta mágica';$('qa').focus()};
+$('box').onclick=()=>{if(!lockCheck())return openGift();$('quiz').hidden=false;$('qa').focus()};
 $('quiz').onsubmit=e=>{e.preventDefault();const a=$('qa').value.toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'');
- if(a==='KFC'||a.includes('KENTUCKY')){S.quiz=1;save();$('qerr').textContent='¡Correcto, mi amorcito!';setTimeout(openGift,500);return}
+ if(a==='KFC'||a.includes('KENTUCKY')){S.quiz=1;save();lockCheck();$('qerr').textContent='¡Correcto, mi amorcito!';setTimeout(openGift,500);return}
  qTries++;$('qerr').textContent=qTries>=2?'Pista: pollo frito, tres letras':'Mmm, no. Piensa bien, mi amorcito';$('quiz').classList.remove('shake');void $('quiz').offsetWidth;$('quiz').classList.add('shake')};
 
 /* árbol: x, y en unidades del dibujo; f = foto, z = zoom y encuadre */
